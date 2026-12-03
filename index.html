@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-<title>Need Guideline, try harder!!</title>
+<title>Need Help?, Figure Out!!</title>
 <style>
   body { font-family: Arial; text-align: center; padding-top: 100px; margin: 0; min-height: 100vh; background: url("forest.jpg") no-repeat center / cover; box-sizing: border-box; }
   button { font-size: 20px; padding: 10px 30px; margin: 10px; border: 4px dashed black;
@@ -13,7 +13,7 @@ p { color: purple; }
 
 .pink { color: hotpink; }
 
-.card { background: rgba(255, 255, 255, 0.3); max-width: 400px; margin: 0 auto; padding: 30px; border-radius: 20px; box-shadow: 0 8px 20px rgba(0,0,0,0.25); }
+.card { background: rgba(255, 255, 255, 0.3); max-width: 400px; margin: 0 auto; padding: 30px; border-radius: 20px; box-shadow: 0 8px 20px rgba(0,0,0,0.25); /*backdrop-filter: blur(10px)*/ }
  
 #yes {
   border: none;
@@ -21,13 +21,15 @@ p { color: purple; }
   width: 140px;
   height: 100px;
   font-size: 22px;
+  font-weight: bold; text-shadow: 2px 2px 4px rgba(255,0,0,0.9);
 }
 
-  #no {   border: none;
+#no {   border: none;
   background: url("worm.png") no-repeat center / contain;
   width: 80px;
   height: 60px;
   font-size: 22px;
+  font-weight: bold; text-shadow: 2px 2px 4px rgba(255,0,0,0.9);
 }
 
 button { transition: transform 0.2s; }
@@ -53,6 +55,32 @@ button { transition: transform 0.2s; }
 
 #buddy { position: absolute; }
 
+#secret { 
+  position: absolute; font-weight: bold; text-shadow: 2px 2px 4px rgba(255,0,0,0.7); font-size: 18px; color: #3a9968; opacity: 0; transition: opacity 3s;
+    left: 95%;
+    top: 65%;
+}
+
+#secret1 { 
+  position: absolute; font-weight: bold; text-shadow: 2px 2px 4px rgba(255,0,0,0.7); font-size: 18px; color: #402811; opacity: 0; transition: opacity 3s;
+    left: 4%;
+    top: 35%;
+}
+
+#secret2 { 
+  position: absolute; font-weight: bold; text-shadow: 2px 2px 4px rgba(255,0,0,0.7); font-size: 18px; color: #4f351c; opacity: 0; transition: opacity 3s;
+    left: 50%;
+    top: 85%;
+}
+
+#secret3 { 
+  position: absolute; font-weight: bold; text-shadow: 2px 2px 4px rgba(255,0,0,0.7); font-size: 18px; color: #3a9968; opacity: 0; transition: opacity 3s;
+    left: 30%;
+    top: 65%;
+}
+
+#secret.show, #secret1.show, #secret2.show, #secret3.show { opacity: 0.8; transition: opacity 3s; }
+
 </style>
 </head>
 <body>
@@ -65,13 +93,18 @@ button { transition: transform 0.2s; }
 </div>
 
 <img id="buddy" src="stand.png" class="stand" width="120">
+
+<p id="secret">4-Second Half</p>
+<p id="secret1">5- 10, Onwards</p>
+<p id="secret2">2- Barrier, What to do?</p>
+<p id="secret3">2-Grief, How to help?</p>
 <script>
   
 const buddy = document.getElementById("buddy");
 const noButton = document.getElementById("no");
 const yesButton = document.getElementById("yes");
 
-let tries = 0; 
+let count = 0; 
 let tiredTimer; 
 let standTimer;
 
@@ -95,19 +128,15 @@ function moveYes() {
 let newX;
 if(x > buddyX) {
     newX = x - buddy.offsetWidth;
+    buddy.style.scale = "1 1";
 } else {
     newX = x + yesButton.offsetWidth;
+    buddy.style.scale = "-1 1";
 }
 
  const distance = Math.hypot(newX - buddyX, y - buddyY);
  const time = Math.max(distance / 300, 0.3);
  buddy.style.transition = `left ${time}s, top ${time}s`;
-
-if (newX < buddyX) {
-  buddy.style.scale = "-1 1";
-} else {
-  buddy.style.scale = "1 1";
-}
 
 buddyX = newX;
 buddyY = y;
@@ -135,18 +164,34 @@ standTimer = setTimeout(function () {
  }, 5000);
 }, time * 1000);
 
-tries = tries + 1;
-    
+count = count + 1;
+
+if (count >= 40) {
+  document.getElementById("secret").classList.add("show");
+}
+
+if (count >= 30) {
+  document.getElementById("secret1").classList.add("show");
+}
+
+if (count >= 20) {
+  document.getElementById("secret2").classList.add("show");
+}
+
+if (count >= 10) {
+  document.getElementById("secret3").classList.add("show");
+}
+
 let message;
 
-if (tries >= 40) {
-    message = `${tries} tries! Still here?😂`;
-  } else if (tries >= 30) {
-    message = `${tries} tries! Just give up and click No 😂`;
-  } else if (tries >= 20) {
-    message = `${tries} tries... you're very determined!`;
+if (count >= 40) {
+    message = `${count} tries! Still here?😂`;
+  } else if (count >= 30) {
+    message = `${count} tries! Just give up and click No 😂`;
+  } else if (count >= 20) {
+    message = `${count} tries... you're very determined!`;
   } else {
-    message = `You tried ${tries} times!`;
+    message = `You tried ${count} times!`;
  }
   document.getElementById("tries").textContent = message;
 }
