@@ -3,19 +3,23 @@
 <head>
 <title>Need Help?, Figure Out!!</title>
 <style>
-  body { font-family: Arial; text-align: center; padding-top: 100px; margin: 0; min-height: 100vh; background: url("forest.jpg") no-repeat center / cover; box-sizing: border-box; }
+  body { font-family: Arial; text-align: center; padding-top: 100px; margin: 0; min-height: 100vh; background: url("forest.jpg") no-repeat center / cover; box-sizing: border-box; overflow: hidden; }
   button { font-size: 20px; padding: 10px 30px; margin: 10px; border: 4px dashed black;
   background-color: lightpink; color: black ; border-radius: 12px; }
 
 h1 { color: purple; }
 p { color: purple; }
-#tries { color: hotpink; font-weight: bold; }
+#tries { color: #7a0054; font-weight: bold; text-shadow: 0 0 4px white, 0 0 8px white; }
+/* the chapter clue at the end of the tries message */
+#tries .chapter { color: #2b0a3d; font-size: 1.15em;
+  text-shadow: 0 0 6px white, 2px 2px 4px rgba(0, 0, 0, 0.45); }
 
 .pink { color: hotpink; }
 
 .card { background: rgba(255, 255, 255, 0.3); max-width: 400px; margin: 0 auto; padding: 30px; border-radius: 20px; box-shadow: 0 8px 20px rgba(0,0,0,0.25); /*backdrop-filter: blur(10px)*/ }
  
 #yes {
+  position: relative; z-index: 10;
   border: none;
   background: url("butterfly.png") no-repeat center / contain;
   width: 140px;
@@ -57,7 +61,7 @@ button { transition: transform 0.2s; }
 
 #secret { 
   position: absolute; font-weight: bold; text-shadow: 2px 2px 4px rgba(255,0,0,0.7); font-size: 18px; color: #3a9968; opacity: 0; transition: opacity 3s;
-    left: 95%;
+    right: 3%;
     top: 65%;
 }
 
@@ -79,14 +83,25 @@ button { transition: transform 0.2s; }
     top: 65%;
 }
 
+/* speech bubble above the girl */
+#bubble {
+  position: absolute; margin: 0; z-index: 5;
+  background: transparent; color: #030d1f;
+  font-weight: bold; font-size: 16px; white-space: nowrap;
+  padding: 6px 12px;
+  text-shadow: 0 0 4px white, 0 0 8px white;
+  opacity: 0; transition: opacity 0.4s; pointer-events: none;
+}
+
 #secret.show, #secret1.show, #secret2.show, #secret3.show { opacity: 0.8; transition: opacity 3s; }
+#bubble.show { opacity: 1; }
 
 </style>
 </head>
 <body>
 <div class="card">
-  <h1>Do you <span class="pink">enjoy</span> the class? 🤔</h1>
-  <p>Be honest!</p>
+  <h1>Do you <span class="pink">enjoy</span> the class? 🥺</h1>
+  <p>Is pressing the yes button that hard!😭</p>
   <button id="yes">Yes</button>
   <button id="no">No</button>
   <p id="tries"></p>
@@ -94,23 +109,59 @@ button { transition: transform 0.2s; }
 
 <img id="buddy" src="stand.png" class="stand" width="120">
 
-<p id="secret">4-Second Half</p>
-<p id="secret1">5- 10, Onwards</p>
-<p id="secret2">2- Barrier, What to do?</p>
-<p id="secret3">2-Grief, How to help?</p>
+<p id="secret"></p>
+<p id="secret1"></p>
+<p id="secret2"></p>
+<p id="secret3"></p>
+
+<p id="bubble">Look around... 👀</p>
+
 <script>
   
 const buddy = document.getElementById("buddy");
 const noButton = document.getElementById("no");
 const yesButton = document.getElementById("yes");
+const bubble = document.getElementById("bubble");
 
 let count = 0; 
 let tiredTimer; 
 let standTimer;
+let bubbleTimer;
+
+//the secret words are scrambled here, so they can't be read in the HTML
+//forest secrets (fade in at 10, 20, 30, 40 tries)
+const scrambled = {
+  secret:  "==gZsFGS",
+  secret1: "==wckJXY352T",
+  secret2: "=8zbkByb0BCdhh2V",
+  secret3: "/AHblhGIvRHI39GS"
+};
+
+//chapter clues shown in the tries box
+const chapters = {
+  c10: "=YWZpJ3Rg0iM",
+  c20: "==gcllmcyFmQg0iM",
+  c30: "=ATMg0SN",
+  c40: "k52bjV2Ug0CN"
+};
+
+//turn a scrambled code back into normal words
+function unscramble(code) {
+  return atob(code.split("").reverse().join(""));
+}
+
+//unscramble one forest secret and fade it in
+function reveal(id) {
+  const el = document.getElementById(id);
+  if (el.textContent === "") {
+    el.textContent = unscramble(scrambled[id]);
+  }
+  el.classList.add("show");
+}
 
 const start = yesButton.getBoundingClientRect();
 let buddyY = start.top;
-let buddyX = start.left - 15;
+let buddyX = start.left - buddy.offsetWidth - 20;
 buddy.style.left = buddyX + "px";
 buddy.style.top = start.top + "px";
 
@@ -127,21 +178,26 @@ function moveYes() {
 
 let newX;
 if(x > buddyX) {
-    newX = x - buddy.offsetWidth;
+    newX = x - buddy.offsetWidth - 20;
     buddy.style.scale = "1 1";
 } else {
-    newX = x + yesButton.offsetWidth;
+    newX = x + yesButton.offsetWidth + 20;
     buddy.style.scale = "-1 1";
 }
 
- const distance = Math.hypot(newX - buddyX, y - buddyY);
+//keep her inside the screen, so the page never scrolls
+let newY = y;
+newX = Math.min(Math.max(newX, 0), window.innerWidth - buddy.offsetWidth);
+newY = Math.min(Math.max(newY, 0), window.innerHeight - buddy.offsetHeight);
+
+ const distance = Math.hypot(newX - buddyX, newY - buddyY);
  const time = Math.max(distance / 300, 0.3);
  buddy.style.transition = `left ${time}s, top ${time}s`;
 
 buddyX = newX;
-buddyY = y;
+buddyY = newY;
 buddy.style.left = newX + "px";
-buddy.style.top = y + "px";
+buddy.style.top = newY + "px";
 
 clearTimeout(tiredTimer);
  buddy.classList.remove("tired"); 
@@ -164,22 +220,35 @@ standTimer = setTimeout(function () {
  }, 5000);
 }, time * 1000);
 
+
 count = count + 1;
 
 if (count >= 40) {
-  document.getElementById("secret").classList.add("show");
+  reveal("secret");
 }
 
 if (count >= 30) {
-  document.getElementById("secret1").classList.add("show");
+  reveal("secret1");
 }
 
 if (count >= 20) {
-  document.getElementById("secret2").classList.add("show");
+  reveal("secret2");
 }
 
 if (count >= 10) {
-  document.getElementById("secret3").classList.add("show");
+  reveal("secret3");
+}
+
+//the chapter clue of the newest secret, shown at the end of the message
+let chapter = "";
+if (count >= 40) {
+  chapter = unscramble(chapters.c40);
+} else if (count >= 30) {
+  chapter = unscramble(chapters.c30);
+} else if (count >= 20) {
+  chapter = unscramble(chapters.c20);
+} else if (count >= 10) {
+  chapter = unscramble(chapters.c10);
 }
 
 let message;
@@ -193,7 +262,15 @@ if (count >= 40) {
   } else {
     message = `You tried ${count} times!`;
  }
-  document.getElementById("tries").textContent = message;
+  //show the message, then add the chapter clue in its own styled piece
+  const box = document.getElementById("tries");
+  box.textContent = message + " ";
+  if (chapter !== "") {
+    const clue = document.createElement("span");
+    clue.className = "chapter";
+    clue.textContent = chapter;
+    box.appendChild(clue);
+  }
 }
 
 yesButton.addEventListener("mouseover", moveYes);
@@ -206,6 +283,24 @@ noButton.addEventListener("click", function () {
    window.location.href = "thanks.html";
   });
 
+//click the girl: a speech bubble pops up above her
+buddy.addEventListener("click", function () {
+  clearTimeout(bubbleTimer);
+
+  //ask the browser where she is right now (works even while she runs)
+  const spot = buddy.getBoundingClientRect();
+  let bubbleX = spot.left + spot.width / 2 - bubble.offsetWidth / 2;
+  bubbleX = Math.min(Math.max(bubbleX, 0), window.innerWidth - bubble.offsetWidth);
+  bubble.style.left = bubbleX + "px";
+  bubble.style.top = Math.max(spot.top - bubble.offsetHeight - 12, 0) + "px";
+
+  bubble.classList.add("show");
+
+  bubbleTimer = setTimeout(function () {
+    bubble.classList.remove("show");
+  }, 3000);
+}); 
+  
 </script>
 </body>
 </html>
